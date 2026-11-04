@@ -4,6 +4,7 @@ import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasItem;
 
+import java.util.HashMap;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -51,6 +52,41 @@ class PsicologoResourceTest {
                     .body("crp", equalTo(atualizado.get("crp")));
         } finally {
             excluirPsicologo(id);
+        }
+    }
+
+    @Test
+    void pessoaPodeSerPacienteEPsicologo() {
+        Map<String, String> dadosPaciente = dadosPaciente("Pessoa com dois papeis");
+        Long pacienteId = criarPaciente(dadosPaciente);
+        Number pessoaIdRetornado = given()
+                .when().get("/pacientes/" + pacienteId)
+                .then()
+                .statusCode(200)
+                .extract()
+                .path("pessoaId");
+        Long pessoaId = pessoaIdRetornado.longValue();
+
+        Long psicologoId = null;
+        try {
+            Map<String, String> dadosPsicologo = new HashMap<>(dadosPsicologo("Pessoa com dois papeis"));
+            dadosPsicologo.put("pessoaId", pessoaId.toString());
+            dadosPsicologo.put("nome", dadosPaciente.get("nome"));
+            dadosPsicologo.put("cpf", dadosPaciente.get("cpf"));
+            dadosPsicologo.put("email", dadosPaciente.get("email"));
+            psicologoId = criarPsicologo(dadosPsicologo);
+
+            given()
+                    .when().get("/psicologos/" + psicologoId)
+                    .then()
+                    .statusCode(200)
+                    .body("pessoaId", equalTo(pessoaId.intValue()))
+                    .body("cpf", equalTo(dadosPaciente.get("cpf")));
+        } finally {
+            if (psicologoId != null) {
+                excluirPsicologo(psicologoId);
+            }
+            excluirPaciente(pacienteId);
         }
     }
 
@@ -118,7 +154,34 @@ class PsicologoResourceTest {
                 "crp", "CRP-" + unique);
     }
 
+    private Map<String, String> dadosPaciente(String prefixo) {
+        long unique = Math.abs(System.nanoTime());
+        return Map.of(
+                "nome", prefixo + " " + unique,
+                "cpf", String.format("%011d", unique % 100_000_000_000L),
+                "email", "paciente" + unique + "@example.com",
+                "telefone", "6399" + String.format("%07d", unique % 10_000_000L),
+                "endereco", "Rua de teste numero " + unique);
+    }
+
+    private Long criarPaciente(Map<String, String> paciente) {
+        Object id = given()
+                .contentType("application/json")
+                .body(paciente)
+                .when().post("/pacientes")
+                .then()
+                .statusCode(201)
+                .body("nome", equalTo(paciente.get("nome")))
+                .extract()
+                .path("id");
+        return ((Number) id).longValue();
+    }
+
     private void excluirPsicologo(Long id) {
         given().when().delete("/psicologos/" + id);
+    }
+
+    private void excluirPaciente(Long id) {
+        given().when().delete("/pacientes/" + id);
     }
 }

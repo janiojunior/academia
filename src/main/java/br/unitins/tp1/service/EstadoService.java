@@ -6,7 +6,7 @@ import br.unitins.tp1.model.Estado;
 
 public interface EstadoService {
     Estado create(Estado estado);
-    void update(Long id, Estado estado);
+    void update(Long id, Estado estado, Long version);
     void delete(Long id);
     Estado findById(Long id);
     List<Estado> findByNome(String nome);

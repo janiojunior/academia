@@ -63,7 +63,7 @@ public class EstadoResource {
         estado.setSigla(dto.sigla());
         estado.setRegiao(Regiao.fromId(dto.idRegiao()));
 
-        service.update(id, estado);
+        service.update(id, estado, dto.version());
         return Response.noContent().build();
 
     }

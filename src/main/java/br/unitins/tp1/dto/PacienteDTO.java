@@ -23,5 +23,7 @@ public record PacienteDTO(
 
     @NotBlank(message = "O endereco deve ser informado.")
     @Size(min = 5, max = 120, message = "O endereco deve ter entre 5 e 120 caracteres.")
-    String endereco) {
+    String endereco,
+
+    Long pessoaId) {
 }

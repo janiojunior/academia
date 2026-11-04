@@ -37,9 +37,15 @@ class EstadoResourceTest {
 
         try {
             String nomeAtualizado = nome + " atualizado";
+            Long version = ((Number) given()
+                    .when().get("/estados/" + id)
+                    .then()
+                    .statusCode(200)
+                    .extract()
+                    .path("version")).longValue();
             given()
                     .contentType("application/json")
-                    .body(Map.of("nome", nomeAtualizado, "sigla", sigla, "idRegiao", 3))
+                    .body(Map.of("version", version, "nome", nomeAtualizado, "sigla", sigla, "idRegiao", 3))
                     .when().put("/estados/" + id)
                     .then()
                     .statusCode(204);
@@ -50,6 +56,42 @@ class EstadoResourceTest {
                     .statusCode(200)
                     .body("nome", equalTo(nomeAtualizado))
                     .body("sigla", equalTo(sigla));
+        } finally {
+            excluirEstado(id);
+        }
+    }
+
+    @Test
+    void rejeitarAtualizacaoComVersaoDesatualizada() {
+        Long id = criarEstado(nomeUnico("Estado concorrente"), siglaUnica());
+
+        try {
+            Long version = ((Number) given()
+                    .when().get("/estados/" + id)
+                    .then()
+                    .statusCode(200)
+                    .extract()
+                    .path("version")).longValue();
+
+            Map<String, Object> atualizacao = Map.of(
+                    "version", version,
+                    "nome", "Primeira atualizacao",
+                    "sigla", siglaUnica(),
+                    "idRegiao", 3);
+
+            given()
+                    .contentType("application/json")
+                    .body(atualizacao)
+                    .when().put("/estados/" + id)
+                    .then()
+                    .statusCode(204);
+
+            given()
+                    .contentType("application/json")
+                    .body(atualizacao)
+                    .when().put("/estados/" + id)
+                    .then()
+                    .statusCode(409);
         } finally {
             excluirEstado(id);
         }

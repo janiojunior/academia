@@ -63,6 +63,26 @@ If you want to learn more about building native executables, please consult <htt
 
 ## Provided Code
 
+### Pessoa, paciente e psicólogo
+
+`Paciente` e `Psicologo` possuem cada um um relacionamento um-para-um com `Pessoa`.
+Para associar um segundo papel à mesma pessoa, envie o `pessoaId` retornado ao criar
+o primeiro papel e repita seus dados básicos. A associação preserva os dados da pessoa
+existente. Sem `pessoaId`, a API cria uma nova pessoa.
+
+Por exemplo, crie um paciente e use seu `pessoaId` na requisição para criar o
+psicólogo:
+
+```json
+{
+  "nome": "Ana Clara Souza",
+  "cpf": "12345678901",
+  "email": "ana.clara@email.com",
+  "crp": "CRP-23/1001",
+  "pessoaId": 1
+}
+```
+
 ### Hibernate ORM
 
 Create your first JPA entity

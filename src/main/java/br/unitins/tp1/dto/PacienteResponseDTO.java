@@ -4,6 +4,7 @@ import br.unitins.tp1.model.Paciente;
 
 public record PacienteResponseDTO(
     Long id,
+    Long pessoaId,
     String nome,
     String cpf,
     String email,
@@ -13,9 +14,10 @@ public record PacienteResponseDTO(
     public static PacienteResponseDTO fromEntity(Paciente paciente) {
         return new PacienteResponseDTO(
             paciente.getId(),
-            paciente.getNome(),
-            paciente.getCpf(),
-            paciente.getEmail(),
+            paciente.getPessoa().getId(),
+            paciente.getPessoa().getNome(),
+            paciente.getPessoa().getCpf(),
+            paciente.getPessoa().getEmail(),
             paciente.getTelefone(),
             paciente.getEndereco());
     }

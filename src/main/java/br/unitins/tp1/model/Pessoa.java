@@ -1,14 +1,18 @@
 package br.unitins.tp1.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Inheritance;
+import java.util.List;
 
-@Entity 
-@Inheritance(strategy = jakarta.persistence.InheritanceType.JOINED)
+import jakarta.persistence.Entity;
+import jakarta.persistence.OneToMany;
+
+@Entity
 public class Pessoa extends DefaultEntity {
     private String nome;
     private String cpf;
     private String email;
+
+    @OneToMany(mappedBy = "pessoa", orphanRemoval = true, cascade = jakarta.persistence.CascadeType.ALL)
+    private List<Endereco> enderecos;
 
     public Pessoa() {
     }

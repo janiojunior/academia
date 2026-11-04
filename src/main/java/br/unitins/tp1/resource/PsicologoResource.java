@@ -3,6 +3,7 @@ package br.unitins.tp1.resource;
 import br.unitins.tp1.dto.PsicologoDTO;
 import br.unitins.tp1.dto.PsicologoResponseDTO;
 import br.unitins.tp1.model.Psicologo;
+import br.unitins.tp1.model.Pessoa;
 import br.unitins.tp1.service.PsicologoService;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -50,9 +51,7 @@ public class PsicologoResource {
     @POST
     public Response inserir(@Valid PsicologoDTO dto) {
         Psicologo psicologo = new Psicologo();
-        psicologo.setNome(dto.nome());
-        psicologo.setCpf(dto.cpf());
-        psicologo.setEmail(dto.email());
+        psicologo.setPessoa(criarPessoa(dto.nome(), dto.cpf(), dto.email(), dto.pessoaId()));
         psicologo.setCrp(dto.crp());
         return Response.status(Response.Status.CREATED)
                 .entity(PsicologoResponseDTO.fromEntity(service.create(psicologo)))
@@ -63,9 +62,7 @@ public class PsicologoResource {
     @Path("/{id}")
     public Response atualizar(@PathParam("id") Long id, @Valid PsicologoDTO dto) {
         Psicologo psicologo = new Psicologo();
-        psicologo.setNome(dto.nome());
-        psicologo.setCpf(dto.cpf());
-        psicologo.setEmail(dto.email());
+        psicologo.setPessoa(criarPessoa(dto.nome(), dto.cpf(), dto.email(), dto.pessoaId()));
         psicologo.setCrp(dto.crp());
         service.update(id, psicologo);
         return Response.noContent().build();
@@ -76,5 +73,14 @@ public class PsicologoResource {
     public Response excluir(@PathParam("id") Long id) {
         service.delete(id);
         return Response.noContent().build();
+    }
+
+    private Pessoa criarPessoa(String nome, String cpf, String email, Long pessoaId) {
+        Pessoa pessoa = new Pessoa();
+        pessoa.setId(pessoaId);
+        pessoa.setNome(nome);
+        pessoa.setCpf(cpf);
+        pessoa.setEmail(email);
+        return pessoa;
     }
 }

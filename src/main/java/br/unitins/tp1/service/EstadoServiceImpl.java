@@ -28,10 +28,22 @@ public class EstadoServiceImpl implements EstadoService {
 
     @Override
     @Transactional
-    public void update(Long id, Estado estado) {
+    public void update(Long id, Estado estado, Long version) {
         Estado novoEstado = repository.findById(id);
         if (novoEstado == null) {
             throw new NotFoundException("Estado nao encontrado.");
+        }
+        if (version == null) {
+            throw new BusinessValidationException(
+                    Response.Status.BAD_REQUEST,
+                    "Um ou mais campos da requisicao sao invalidos.",
+                    List.of(new ViolationDetail("version", "A versao deve ser informada para atualizar o estado.")));
+        }
+        if (novoEstado.getVersion() != version) {
+            throw new BusinessValidationException(
+                    Response.Status.CONFLICT,
+                    "O estado foi alterado por outra requisicao.",
+                    List.of(new ViolationDetail("version", "A versao informada nao corresponde a versao atual.")));
         }
         validarSiglaDuplicada(estado.getSigla(), id);
         novoEstado.setNome(estado.getNome());

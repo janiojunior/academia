@@ -19,5 +19,7 @@ public record PsicologoDTO(
 
     @NotBlank(message = "O CRP deve ser informado.")
     @Size(min = 4, max = 20, message = "O CRP deve ter entre 4 e 20 caracteres.")
-    String crp) {
+    String crp,
+
+    Long pessoaId) {
 }

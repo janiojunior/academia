@@ -10,6 +10,6 @@ import jakarta.enterprise.context.ApplicationScoped;
 public class PacienteRepository implements PanacheRepository<Paciente> {
 
     public List<Paciente> findByNome(String nome) {
-        return find("upper(nome) LIKE upper(?1)", "%" + nome + "%").list();
+        return find("upper(pessoa.nome) LIKE upper(?1)", "%" + nome + "%").list();
     }
 }

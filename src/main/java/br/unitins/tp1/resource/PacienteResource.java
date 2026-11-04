@@ -3,6 +3,7 @@ package br.unitins.tp1.resource;
 import br.unitins.tp1.dto.PacienteDTO;
 import br.unitins.tp1.dto.PacienteResponseDTO;
 import br.unitins.tp1.model.Paciente;
+import br.unitins.tp1.model.Pessoa;
 import br.unitins.tp1.service.PacienteService;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
@@ -50,9 +51,7 @@ public class PacienteResource {
     @POST
     public Response inserir(@Valid PacienteDTO dto) {
         Paciente paciente = new Paciente();
-        paciente.setNome(dto.nome());
-        paciente.setCpf(dto.cpf());
-        paciente.setEmail(dto.email());
+        paciente.setPessoa(criarPessoa(dto.nome(), dto.cpf(), dto.email(), dto.pessoaId()));
         paciente.setTelefone(dto.telefone());
         paciente.setEndereco(dto.endereco());
         return Response.status(Response.Status.CREATED)
@@ -64,9 +63,7 @@ public class PacienteResource {
     @Path("/{id}")
     public Response atualizar(@PathParam("id") Long id, @Valid PacienteDTO dto) {
         Paciente paciente = new Paciente();
-        paciente.setNome(dto.nome());
-        paciente.setCpf(dto.cpf());
-        paciente.setEmail(dto.email());
+        paciente.setPessoa(criarPessoa(dto.nome(), dto.cpf(), dto.email(), dto.pessoaId()));
         paciente.setTelefone(dto.telefone());
         paciente.setEndereco(dto.endereco());
         service.update(id, paciente);
@@ -78,5 +75,14 @@ public class PacienteResource {
     public Response excluir(@PathParam("id") Long id) {
         service.delete(id);
         return Response.noContent().build();
+    }
+
+    private Pessoa criarPessoa(String nome, String cpf, String email, Long pessoaId) {
+        Pessoa pessoa = new Pessoa();
+        pessoa.setId(pessoaId);
+        pessoa.setNome(nome);
+        pessoa.setCpf(cpf);
+        pessoa.setEmail(email);
+        return pessoa;
     }
 }
