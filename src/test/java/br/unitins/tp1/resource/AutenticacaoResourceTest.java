@@ -41,13 +41,37 @@ public class AutenticacaoResourceTest {
     }
     
     @Test
-    public void testCriacaoUsuarioTeste() {
+    public void testCriarUsuarioTeste() {
+        // Usar timestamp para garantir unicidade
+        String login = "usuario_" + System.currentTimeMillis();
+        
         given()
             .contentType(ContentType.JSON)
-            .body("{\"login\": \"testeuser\", \"senha\": \"teste123\"}")
+            .body("{\"login\": \"" + login + "\", \"senha\": \"teste123\"}")
             .when()
             .post("/auth/criar-usuario-teste")
             .then()
             .statusCode(200);
+    }
+
+    @Test
+    public void testObterDadosUsuarioSemAutenticacao() {
+        given()
+            .contentType(ContentType.JSON)
+            .when()
+            .get("/auth/me")
+            .then()
+            .statusCode(401);
+    }
+
+    @Test
+    public void testAlterarSenhaSemAutenticacao() {
+        given()
+            .contentType(ContentType.JSON)
+            .body("{\"senhaAtual\": \"admin123\", \"novaSenha\": \"novaSenha123\"}")
+            .when()
+            .put("/auth/alterar-senha")
+            .then()
+            .statusCode(401);
     }
 }

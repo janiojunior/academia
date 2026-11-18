@@ -75,4 +75,28 @@ public class UsuarioService {
         return usuarioRepository.findByLogin(login)
                 .orElseThrow(() -> new NotFoundException("Usuário não encontrado"));
     }
+
+    public Usuario obterUsuarioById(Long id) {
+        Usuario usuario = usuarioRepository.findById(id);
+        if (usuario == null) {
+            throw new NotFoundException("Usuário não encontrado");
+        }
+        return usuario;
+    }
+
+    @Transactional
+    public void alterarSenha(Long usuarioId, String senhaAtual, String novaSenha) {
+        Usuario usuario = obterUsuarioById(usuarioId);
+        
+        if (!Usuario.validarSenha(senhaAtual, usuario.getSenha())) {
+            throw new BadRequestException("Senha atual inválida");
+        }
+        
+        if (senhaAtual.equals(novaSenha)) {
+            throw new BadRequestException("Nova senha não pode ser igual à senha atual");
+        }
+        
+        usuario.setSenha(Usuario.gerarHash(novaSenha));
+        usuarioRepository.persist(usuario);
+    }
 }
