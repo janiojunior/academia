@@ -44,4 +44,14 @@ insert into psicologo (id_pessoa, crp, version) values (8, 'CRP-23/1003', 0);
 insert into psicologo (id_pessoa, crp, version) values (9, 'CRP-23/1004', 0);
 insert into psicologo (id_pessoa, crp, version) values (10, 'CRP-23/1005', 0);
 
+insert into usuario (login, senha, id_pessoa, version) values ('admin', '$2a$12$GLmWQ.IvygIKHl4MP4QrPOclFw7IVzQ3Fc3NBg.rGNTyGTDboHkxO', 1, 0);
+insert into usuario (login, senha, id_pessoa, version) values ('psicologo', '$2a$12$GLmWQ.IvygIKHl4MP4QrPOclFw7IVzQ3Fc3NBg.rGNTyGTDboHkxO', 6, 0);
+insert into usuario (login, senha, id_pessoa, version) values ('paciente', '$2a$12$GLmWQ.IvygIKHl4MP4QrPOclFw7IVzQ3Fc3NBg.rGNTyGTDboHkxO', 2, 0);
+insert into usuario (login, senha, id_pessoa, version) values ('atendente', '$2a$12$GLmWQ.IvygIKHl4MP4QrPOclFw7IVzQ3Fc3NBg.rGNTyGTDboHkxO', 3, 0);
+
+insert into usuario_perfil (id_usuario, id_perfil) values (1, 1);
+insert into usuario_perfil (id_usuario, id_perfil) values (2, 2);
+insert into usuario_perfil (id_usuario, id_perfil) values (3, 3);
+insert into usuario_perfil (id_usuario, id_perfil) values (4, 4);
+
 alter sequence if exists pessoa_id_seq restart with 11;

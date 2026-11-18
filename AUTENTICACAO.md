@@ -14,17 +14,21 @@ A API Academia implementa autenticação baseada em **JWT (JSON Web Tokens)** e 
 - **UsuarioRepository**: Acesso aos dados de usuários com busca por login
 
 ### 3. **Serviços**
-- **TokenService**: Gera e valida tokens JWT (HS256)
+- **TokenService**: Gera JWTs assinados com RS256
 - **UsuarioService**: Autentica usuários e gerencia operações relacionadas
 
 ### 4. **API**
 - **AutenticacaoResource** (`/auth`):
   - `POST /auth/login`: Realiza login e retorna token JWT
-  - `POST /auth/criar-usuario-teste`: Endpoint auxiliar para criar usuários em desenvolvimento
+  - `GET /auth/me`: Retorna os dados do usuário autenticado
+  - `PUT /auth/alterar-senha`: Altera a senha do usuário autenticado
+  - `POST /auth/usuarios`: Cria um usuário (somente ADM)
 
 ### 5. **DTOs**
 - **LoginDTO**: Contém login e senha para autenticação
-- **TokenResponseDTO**: Retorno com token JWT, login, perfil e ID do usuário
+- **TokenResponseDTO**: Retorno com token JWT, login, todos os perfis e ID do usuário
+- **CriarUsuarioDTO**: Dados para criar usuário e selecionar os perfis/vínculos
+- **AlterarSenhaDTO** e **UsuarioResponseDTO**: Alteração de senha e dados do usuário
 
 ## Como Usar
 
@@ -44,7 +48,9 @@ curl -X POST http://localhost:8080/auth/login \
 {
   "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
   "login": "admin",
-  "perfil": "ADM",
+  "perfis": [
+    { "id": 1, "nome": "Administrador" }
+  ],
   "usuarioId": 1
 }
 ```
@@ -56,20 +62,59 @@ curl -X GET http://localhost:8080/pacientes \
   -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
 ```
 
+### 3. Criar um usuário
+
+Somente um usuário com perfil `ADM` pode criar contas. Informe uma pessoa existente,
+um ou mais perfis e o vínculo existente de paciente e/ou psicólogo quando esses perfis
+forem selecionados. Os registros de paciente/psicólogo precisam pertencer à pessoa
+informada. O banco precisa ter ao menos um usuário ADM previamente provisionado para
+autorizar essa operação; não há cadastro público de administradores.
+
+```bash
+curl -X POST http://localhost:8080/auth/usuarios \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer <token-adm>" \
+  -d '{
+    "login": "novo_usuario",
+    "senha": "senha123",
+    "pessoaId": 1,
+    "perfis": ["PACIENTE", "ATENDENTE"],
+    "pacienteId": 1
+  }'
+```
+
+`perfis` aceita qualquer combinação de `ADM`, `PSICO`, `PACIENTE` e `ATENDENTE`.
+Quando `PACIENTE` for informado, `pacienteId` é obrigatório; para `PSICO`, informe
+`psicologoId`. Os perfis `ADM` e `ATENDENTE` não possuem entidades próprias no modelo
+atual e ficam registrados no conjunto de perfis do usuário.
+
 ## Configuração
 
 ### application.properties
 
 ```properties
-# JWT Configuration for HMAC (HS256)
+# JWT Configuration (RS256)
 mp.jwt.verify.issuer=academia.unitins.br
-mp.jwt.verify.algorithms=HS256
-quarkus.smallrye-jwt.sign.algorithm=HS256
-quarkus.smallrye-jwt.sign.key-id=academia-key
-quarkus.smallrye-jwt.sign.secret=AcademiaSuperSecretKeyFor256BitHMACSignatureGenerationAndValidation
+mp.jwt.verify.publickey.algorithm=RS256
+smallrye.jwt.new-token.signature-algorithm=RS256
+%dev.mp.jwt.verify.publickey.location=jwt-public.pem
+%dev.smallrye.jwt.sign.key.location=jwt-private.pem
+%prod.mp.jwt.verify.publickey.location=jwt-public.pem
+%prod.smallrye.jwt.sign.key.location=jwt-private.pem
 ```
 
-**⚠️ AVISO DE SEGURANÇA**: Em produção, a secret deve ser armazenada como variável de ambiente segura!
+No perfil `dev` e em produção, os caminhos apontam para as chaves na raiz do projeto
+(ou no diretório de trabalho da aplicação). No perfil `test`, o Quarkus gera um par
+RSA efêmero. Para gerar o par local:
+
+```bash
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out jwt-private.pem
+openssl pkey -in jwt-private.pem -pubout -out jwt-public.pem
+```
+
+Nunca compartilhe nem versione `jwt-private.pem`. Em produção, guarde-a em um local
+seguro e ajuste os caminhos acima conforme o diretório de implantação. Distribua
+somente a chave pública para os serviços que precisam validar os tokens.
 
 ## Papéis/Perfis (Autorização)
 
@@ -96,21 +141,6 @@ Todos os endpoints de recursos (exceto `/auth/login`) requerem autenticação vi
 - `POST /estados` - Requer: ADM
 - `GET /municipios` - Requer: ADM
 - `POST /municipios` - Requer: ADM
-
-## Usuários de Teste (Desenvolvimento)
-
-Endpoints de teste permitem criar usuários dinamicamente:
-
-```bash
-curl -X POST http://localhost:8080/auth/criar-usuario-teste \
-  -H "Content-Type: application/json" \
-  -d '{
-    "login": "novo_usuario",
-    "senha": "senha123"
-  }'
-```
-
-**⚠️ AVISO**: Este endpoint deve ser removido ou protegido em produção!
 
 ## Testes
 
@@ -139,7 +169,7 @@ Execute os testes de autenticação:
 
 1. Cliente inclui o token no header: `Authorization: Bearer <token>`
 2. Quarkus Security intercepta a requisição
-3. Valida a assinatura do token usando o secret
+3. Valida a assinatura do token usando a chave pública RSA
 4. Extrai os `groups` do token
 5. Verifica se o grupo está autorizado via `@RolesAllowed`
 6. Se autorizado, processa a requisição
@@ -150,7 +180,7 @@ Execute os testes de autenticação:
 ### Pontos Implementados
 
 ✅ Senhas com hash bcrypt (12 rounds)  
-✅ Tokens JWT com assinatura HMAC  
+✅ Tokens JWT com assinatura RSA (RS256)
 ✅ Expiração de token em 1 hora  
 ✅ Autorização baseada em papéis  
 
@@ -160,7 +190,6 @@ Execute os testes de autenticação:
 - [ ] Rate limiting em `/auth/login`
 - [ ] Logout/blacklist de tokens
 - [ ] Auditoria de login/logout
-- [ ] RSA (RS256) em produção em lugar de HMAC
 - [ ] 2FA (autenticação de dois fatores)
 - [ ] CORS apropriado para frontend
 
