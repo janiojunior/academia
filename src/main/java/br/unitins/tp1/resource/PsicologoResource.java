@@ -5,6 +5,7 @@ import br.unitins.tp1.dto.PsicologoResponseDTO;
 import br.unitins.tp1.model.Psicologo;
 import br.unitins.tp1.model.Pessoa;
 import br.unitins.tp1.service.PsicologoService;
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
@@ -22,6 +23,7 @@ import jakarta.ws.rs.core.Response;
 @Path("/psicologos")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
+@RolesAllowed({"ADM", "PSICO"})
 public class PsicologoResource {
 
     @Inject

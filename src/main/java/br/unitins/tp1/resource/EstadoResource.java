@@ -5,6 +5,7 @@ import br.unitins.tp1.dto.EstadoResponseDTO;
 import br.unitins.tp1.model.Estado;
 import br.unitins.tp1.model.Regiao;
 import br.unitins.tp1.service.EstadoService;
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
@@ -22,6 +23,7 @@ import jakarta.ws.rs.core.Response;
 @Path("/estados")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
+@RolesAllowed({"ADM"})
 public class EstadoResource {
 
     @Inject

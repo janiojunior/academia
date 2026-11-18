@@ -5,6 +5,7 @@ import br.unitins.tp1.dto.PacienteResponseDTO;
 import br.unitins.tp1.model.Paciente;
 import br.unitins.tp1.model.Pessoa;
 import br.unitins.tp1.service.PacienteService;
+import jakarta.annotation.security.RolesAllowed;
 import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
@@ -22,6 +23,7 @@ import jakarta.ws.rs.core.Response;
 @Path("/pacientes")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
+@RolesAllowed({"ADM", "PSICO", "PACIENTE"})
 public class PacienteResource {
 
     @Inject
