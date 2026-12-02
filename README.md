@@ -63,6 +63,55 @@ If you want to learn more about building native executables, please consult <htt
 
 ## Provided Code
 
+### Ecommerce de planos de acesso
+
+Os usuários autenticados podem consultar planos ativos, criar pedidos e consultar
+os próprios pedidos/acessos. `ADM` e `ATENDENTE` gerenciam o catálogo, consultam
+todos os pedidos/acessos e decidem pagamentos.
+
+O fluxo principal é:
+
+1. consultar `GET /planos-acesso`;
+2. criar `POST /pedidos` com `planoId`, quantidade e forma de pagamento;
+3. aprovar `POST /pedidos/{id}/pagamentos/aprovar` ou recusar
+   `POST /pedidos/{id}/pagamentos/recusar`;
+4. consultar o benefício em `GET /acessos/me`.
+
+Exemplo de checkout:
+
+```json
+{
+  "itens": [
+    {
+      "planoId": 1,
+      "quantidade": 2
+    }
+  ],
+  "formaPagamento": "PIX"
+}
+```
+
+Preço, duração, total, comprador, datas e status são controlados pelo servidor. A
+duração vendida é registrada no item e a quantidade multiplica esse período. Se o
+usuário já tiver acesso ao mesmo plano, o novo período começa ao fim do período
+anterior. Aprovação do pagamento e criação do acesso ocorrem na mesma transação.
+
+Um pedido aberto pode ser cancelado em `POST /pedidos/{id}/cancelar`. Depois do
+pagamento, cancelamento ou estorno não são permitidos. Pagamentos recusados não
+concedem acesso; crie outro pedido para uma nova tentativa.
+
+| Endpoint | Acesso |
+| --- | --- |
+| `GET /planos-acesso` e `GET /planos-acesso/{id}` | Usuário autenticado |
+| `POST`, `PUT` e `PATCH` em `/planos-acesso` | ADM, ATENDENTE |
+| `POST /pedidos` | Usuário autenticado |
+| `GET /pedidos/me` e `GET /pedidos/{id}` | Comprador; ADM/ATENDENTE também podem consultar |
+| `GET /pedidos` | ADM, ATENDENTE |
+| `POST /pedidos/{id}/cancelar` | Comprador; ADM/ATENDENTE também podem cancelar |
+| `POST /pedidos/{id}/pagamentos/*` | ADM, ATENDENTE |
+| `GET /acessos/me` | Usuário autenticado |
+| `GET /acessos` | ADM, ATENDENTE |
+
 ### Pessoa, paciente e psicólogo
 
 `Paciente` e `Psicologo` possuem cada um um relacionamento um-para-um com `Pessoa`.

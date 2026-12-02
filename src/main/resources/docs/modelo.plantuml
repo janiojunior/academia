@@ -1,0 +1,173 @@
+@startuml
+title Modelo de classes - pacote model
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+hide empty methods
+
+
+  class Endereco {
+    -logradouro: String
+    -numero: String
+    -complemento: String
+    -bairro: String
+    -municipio: Municipio
+    -cep: String
+    -classificacao: Classificacao
+    -pessoa: Pessoa
+  }
+
+  class Estado {
+    -nome: String
+    -sigla: String
+    -regiao: Regiao
+  }
+
+  class Municipio {
+    -nome: String
+    -estado: Estado
+  }
+
+  class Paciente {
+    -telefone: String
+    -endereco: String
+    -pessoa: Pessoa
+  }
+
+  class Pessoa {
+    -nome: String
+    -cpf: String
+    -email: String
+    -enderecos: List<Endereco>
+  }
+
+  class Psicologo {
+    -crp: String
+    -pessoa: Pessoa
+  }
+
+  class Usuario {
+    {static} -CUSTO_BCRYPT: int = 12
+    -login: String
+    -senha: String
+    -perfis: Set<Perfil>
+    -pessoa: Pessoa
+  }
+
+  class PlanoAcesso {
+    -nome: String
+    -descricao: String
+    -valor: BigDecimal
+    -duracaoDias: Integer
+    -ativo: Boolean = true
+  }
+
+  class Pedido {
+    -numero: String
+    -dataPedido: LocalDateTime
+    -valorTotal: BigDecimal
+    -status: StatusPedido
+    -comprador: Usuario
+    -itens: List<ItemPedido>
+    -pagamento: Pagamento
+  }
+
+  class ItemPedido {
+    -quantidade: Integer
+    -valorUnitario: BigDecimal
+    -duracaoDiasUnitario: Integer
+    -pedido: Pedido
+    -plano: PlanoAcesso
+  }
+
+  class Pagamento {
+    -valor: BigDecimal
+    -dataPagamento: LocalDateTime
+    -forma: FormaPagamento
+    -status: StatusPagamento
+    -pedido: Pedido
+  }
+
+  class AcessoSistema {
+    -dataInicio: LocalDateTime
+    -dataFim: LocalDateTime
+    -ativo: Boolean = true
+    -usuario: Usuario
+    -plano: PlanoAcesso
+    -itemPedido: ItemPedido
+  }
+
+  enum Classificacao {
+    +CASA: int
+    +TRABALHO: int
+    +OUTRO: int
+    --
+    -id: int
+    -nome: String
+  }
+
+  enum Perfil {
+    +ADM: int
+    +PSICO: int
+    +PACIENTE: int
+    +ATENDENTE: int
+    --
+    -id: int
+    -nome: String
+  }
+
+  enum Regiao {
+    +CENTRO_OESTE: int
+    +NORDESTE: int
+    +NORTE: int
+    +SUDESTE: int
+    +SUL: int
+    --
+    -id: int
+    -nome: String
+  }
+
+  enum StatusPedido {
+    +ABERTO: int
+    +PAGO: int
+    +CANCELADO: int
+    +EXPIRADO: int
+  }
+
+  enum StatusPagamento {
+    +PENDENTE: int
+    +APROVADO: int
+    +RECUSADO: int
+    +ESTORNADO: int
+  }
+
+  enum FormaPagamento {
+    +PIX: int
+    +CARTAO: int
+    +BOLETO: int
+  }
+
+
+Pessoa "1" *-- "0..*" Endereco
+Endereco "0..*" -- "1" Municipio
+Municipio "0..*" -- "1" Estado
+Estado "0..*" -- "0..1" Regiao
+Paciente "0..1" -- "1" Pessoa
+Psicologo "0..1" -- "1" Pessoa
+Pessoa "1" -- "0..*" Usuario
+
+Endereco "0..*" -- "0..1" Classificacao
+Usuario "0..*" -- "0..*" Perfil
+
+Usuario "1" -- "0..*" Pedido
+Pedido "1" *-- "1..*" ItemPedido
+ItemPedido "0..*" -- "1" PlanoAcesso
+Pedido "1" -- "0..1" Pagamento
+ItemPedido "1" -- "0..1" AcessoSistema
+Usuario "1" -- "0..*" AcessoSistema
+PlanoAcesso "1" -- "0..*" AcessoSistema
+
+Pedido "0..*" -- "1" StatusPedido
+Pagamento "0..*" -- "1" StatusPagamento
+Pagamento "0..*" -- "1" FormaPagamento
+@enduml

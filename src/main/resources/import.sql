@@ -54,4 +54,11 @@ insert into usuario_perfil (id_usuario, id_perfil) values (2, 2);
 insert into usuario_perfil (id_usuario, id_perfil) values (3, 3);
 insert into usuario_perfil (id_usuario, id_perfil) values (4, 4);
 
+insert into PlanoAcesso (nome, descricao, valor, duracaoDias, ativo, version)
+values ('Essencial', 'Acesso essencial ao sistema', 49.90, 30, true, 0);
+insert into PlanoAcesso (nome, descricao, valor, duracaoDias, ativo, version)
+values ('Profissional', 'Acesso profissional ao sistema', 89.90, 30, true, 0);
+insert into PlanoAcesso (nome, descricao, valor, duracaoDias, ativo, version)
+values ('Anual', 'Acesso anual ao sistema', 499.90, 365, true, 0);
+
 alter sequence if exists pessoa_id_seq restart with 11;
