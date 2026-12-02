@@ -1,5 +1,7 @@
 package br.unitins.tp1.resource;
 
+import org.jboss.logging.Logger;
+
 import br.unitins.tp1.dto.EstadoDTO;
 import br.unitins.tp1.dto.EstadoResponseDTO;
 import br.unitins.tp1.model.Estado;
@@ -26,11 +28,14 @@ import jakarta.ws.rs.core.Response;
 @RolesAllowed({"ADM"})
 public class EstadoResource {
 
+    private static final Logger LOG = Logger.getLogger(EstadoResource.class);
+
     @Inject
     EstadoService service;
 
     @GET
     public Response listar() {
+        LOG.info("Listando estados");
         return Response.ok(service.findAll().stream()
                 .map(EstadoResponseDTO::fromEntity)
                 .toList()).build();
@@ -39,12 +44,14 @@ public class EstadoResource {
     @GET
     @Path("/{id}")
     public Response buscarPorId(@PathParam("id") Long id) {
+        LOG.info("Buscando estado por id: " + id);
         return Response.ok(EstadoResponseDTO.fromEntity(service.findById(id))).build();
     }
 
     @GET
     @Path("/search")
     public Response buscarPorNome(@QueryParam("nome") String nome) {
+        LOG.info("Buscando estado por nome: " + nome);
         return Response.ok(service.findByNome(nome).stream().map(EstadoResponseDTO::fromEntity).toList()).build();
     }
 
