@@ -42,6 +42,7 @@ nb-configuration.xml
 # Local JWT keys
 jwt-private.pem
 jwt-public.pem
+!src/main/resources/jwt-public.pem
 
 # Plugin directory
 /.quarkus/cli/plugins/

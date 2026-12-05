@@ -99,13 +99,21 @@ mp.jwt.verify.publickey.algorithm=RS256
 smallrye.jwt.new-token.signature-algorithm=RS256
 %dev.mp.jwt.verify.publickey.location=jwt-public.pem
 %dev.smallrye.jwt.sign.key.location=jwt-private.pem
-%prod.mp.jwt.verify.publickey.location=jwt-public.pem
-%prod.smallrye.jwt.sign.key.location=jwt-private.pem
+%prod.mp.jwt.verify.publickey.location=classpath:jwt-public.pem
+%prod.smallrye.jwt.sign.key.location=${JWT_PRIVATE_KEY_LOCATION:jwt-private.pem}
 ```
 
-No perfil `dev` e em produção, os caminhos apontam para as chaves na raiz do projeto
-(ou no diretório de trabalho da aplicação). No perfil `test`, o Quarkus gera um par
-RSA efêmero. Para gerar o par local:
+No perfil `dev`, as chaves são carregadas da raiz do projeto. No perfil `prod`, a
+chave pública é distribuída no pacote e a chave privada permanece externa. Configure
+`JWT_PRIVATE_KEY_LOCATION` para apontar para a chave privada quando ela não estiver
+no diretório de trabalho:
+
+```bash
+JWT_PRIVATE_KEY_LOCATION=/caminho/seguro/jwt-private.pem \
+  java -jar target/quarkus-app/quarkus-run.jar
+```
+
+No perfil `test`, o Quarkus gera um par RSA efêmero. Para gerar o par local:
 
 ```bash
 openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out jwt-private.pem
@@ -113,8 +121,8 @@ openssl pkey -in jwt-private.pem -pubout -out jwt-public.pem
 ```
 
 Nunca compartilhe nem versione `jwt-private.pem`. Em produção, guarde-a em um local
-seguro e ajuste os caminhos acima conforme o diretório de implantação. Distribua
-somente a chave pública para os serviços que precisam validar os tokens.
+seguro e informe seu caminho por `JWT_PRIVATE_KEY_LOCATION`. Distribua somente a
+chave pública para os serviços que precisam validar os tokens.
 
 ## Papéis/Perfis (Autorização)
 
